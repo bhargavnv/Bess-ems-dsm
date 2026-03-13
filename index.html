@@ -1,0 +1,644 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Controllable Energy Posture | BESS + EMS + Chiller Orchestration</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #08111f;
+      --bg-soft: #0d1830;
+      --card: rgba(255,255,255,0.06);
+      --card-strong: rgba(255,255,255,0.09);
+      --line: rgba(255,255,255,0.14);
+      --text: #ebf2ff;
+      --muted: #a8b5d3;
+      --accent: #4fd1c5;
+      --accent-2: #7aa2ff;
+      --warn: #f6c177;
+      --good: #7be495;
+      --danger: #ff7d7d;
+      --shadow: 0 18px 45px rgba(0,0,0,0.32);
+    }* { box-sizing: border-box; }
+body {
+  font-family: 'Inter', sans-serif;
+  background:
+    radial-gradient(circle at top left, rgba(79,209,197,0.14), transparent 30%),
+    radial-gradient(circle at top right, rgba(122,162,255,0.16), transparent 28%),
+    linear-gradient(180deg, #07101d 0%, #091427 52%, #08111f 100%);
+  color: var(--text);
+}
+
+.navbar {
+  backdrop-filter: blur(16px);
+  background: rgba(5, 11, 22, 0.72);
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+.brand-pill {
+  font-size: 0.82rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  border: 1px solid rgba(79,209,197,0.28);
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(79,209,197,0.08);
+}
+
+.hero {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero::before,
+.hero::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(50px);
+  opacity: 0.45;
+  z-index: 0;
+}
+
+.hero::before {
+  width: 340px;
+  height: 340px;
+  background: rgba(79,209,197,0.2);
+  left: -80px;
+  top: 100px;
+}
+
+.hero::after {
+  width: 420px;
+  height: 420px;
+  background: rgba(122,162,255,0.16);
+  right: -110px;
+  top: 20px;
+}
+
+.hero-content, .hero-visual {
+  position: relative;
+  z-index: 1;
+}
+
+.eyebrow {
+  color: var(--accent);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 0.78rem;
+  margin-bottom: 1rem;
+}
+
+.hero h1 {
+  font-size: clamp(2.5rem, 5vw, 4.9rem);
+  line-height: 1.02;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  max-width: 10ch;
+  margin-bottom: 1.2rem;
+}
+
+.hero-lead {
+  font-size: 1.1rem;
+  color: var(--muted);
+  max-width: 42rem;
+  line-height: 1.75;
+}
+
+.hero-statbar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+.glass-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 1.35rem;
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(16px);
+}
+
+.stat-card {
+  padding: 1.1rem 1rem;
+  min-height: 100%;
+}
+
+.stat-card h3 {
+  font-size: 1.65rem;
+  font-weight: 800;
+  margin-bottom: 0.35rem;
+}
+
+.stat-card p {
+  color: var(--muted);
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.cta-row {
+  display: flex;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+  margin-top: 2rem;
+}
+
+.btn-main {
+  background: linear-gradient(135deg, var(--accent), #61e3d8);
+  color: #04131a;
+  font-weight: 800;
+  border: 0;
+  padding: 0.9rem 1.3rem;
+  border-radius: 0.95rem;
+  box-shadow: 0 12px 30px rgba(79,209,197,0.22);
+}
+
+.btn-ghost {
+  background: rgba(255,255,255,0.04);
+  color: var(--text);
+  border: 1px solid rgba(255,255,255,0.16);
+  padding: 0.9rem 1.3rem;
+  border-radius: 0.95rem;
+  font-weight: 700;
+}
+
+.system-panel {
+  padding: 1.4rem;
+}
+
+.system-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 0.85fr;
+  gap: 1rem;
+}
+
+.stack-node {
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 1rem;
+  padding: 1rem;
+  background: rgba(255,255,255,0.04);
+  height: 100%;
+}
+
+.node-label {
+  color: var(--accent);
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-weight: 700;
+}
+
+.stack-node h5 {
+  font-weight: 700;
+  margin-top: 0.55rem;
+}
+
+.stack-node p,
+.stack-node li,
+.section-copy,
+.muted {
+  color: var(--muted);
+}
+
+.mini-metric {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 0.85rem;
+  background: rgba(255,255,255,0.03);
+  margin-bottom: 0.7rem;
+  font-size: 0.92rem;
+}
+
+.mini-metric strong { color: var(--text); }
+
+section { padding: 6rem 0; }
+
+.section-title {
+  font-size: clamp(2rem, 3vw, 3.1rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  margin-bottom: 1rem;
+  max-width: 16ch;
+}
+
+.section-kicker {
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-weight: 700;
+  font-size: 0.78rem;
+  margin-bottom: 0.7rem;
+}
+
+.problem-card, .value-card, .phase-card, .proof-card, .faq-card {
+  padding: 1.4rem;
+  height: 100%;
+}
+
+.problem-index, .phase-index {
+  width: 42px;
+  height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(122,162,255,0.12);
+  color: var(--accent-2);
+  font-weight: 800;
+  margin-bottom: 1rem;
+  border: 1px solid rgba(122,162,255,0.18);
+}
+
+.value-card {
+  background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03));
+}
+
+.value-card .value-tag {
+  display: inline-block;
+  color: var(--good);
+  background: rgba(123,228,149,0.1);
+  border: 1px solid rgba(123,228,149,0.2);
+  font-weight: 700;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 0.35rem 0.6rem;
+  border-radius: 999px;
+  margin-bottom: 1rem;
+}
+
+.timeline-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  margin: 0.9rem 0 1rem;
+  opacity: 0.9;
+}
+
+.pitch-block {
+  padding: 2rem;
+  background: linear-gradient(135deg, rgba(79,209,197,0.08), rgba(122,162,255,0.08));
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 1.5rem;
+  box-shadow: var(--shadow);
+}
+
+.pitch-block .big-line {
+  font-size: clamp(1.8rem, 3vw, 3rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  max-width: 18ch;
+}
+
+.architecture-shell {
+  padding: 1.5rem;
+}
+
+.arch-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 1rem;
+  align-items: stretch;
+}
+
+.arch-col {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 1rem;
+  padding: 1rem;
+}
+
+.arch-col h6 {
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+  font-weight: 800;
+  margin-bottom: 0.75rem;
+}
+
+.arch-chip {
+  display: block;
+  padding: 0.7rem 0.8rem;
+  border-radius: 0.8rem;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.09);
+  color: var(--text);
+  margin-bottom: 0.65rem;
+  font-size: 0.93rem;
+}
+
+.quote-line {
+  font-size: 1.35rem;
+  line-height: 1.7;
+  color: #dbe7ff;
+  max-width: 48rem;
+}
+
+.proof-metric {
+  font-size: 2.4rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  margin-bottom: 0.35rem;
+}
+
+.table-dark-soft {
+  --bs-table-bg: transparent;
+  --bs-table-color: var(--text);
+  --bs-table-border-color: rgba(255,255,255,0.08);
+  margin-bottom: 0;
+}
+
+.table-wrap {
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 1rem;
+  overflow: hidden;
+  background: rgba(255,255,255,0.03);
+}
+
+.accent-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+  margin-right: 0.5rem;
+  background: var(--accent);
+  box-shadow: 0 0 0 6px rgba(79,209,197,0.08);
+}
+
+.footer-box {
+  padding: 2rem;
+  border-radius: 1.4rem;
+  border: 1px solid rgba(255,255,255,0.12);
+  background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.03));
+}
+
+.footer-box h3 {
+  font-size: 2rem;
+  font-weight: 800;
+  max-width: 14ch;
+}
+
+@media (max-width: 1199px) {
+  .system-grid, .arch-grid { grid-template-columns: 1fr; }
+  .hero-statbar { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 991px) {
+  .hero { min-height: auto; padding: 7rem 0 4rem; }
+  .hero h1 { max-width: none; }
+  section { padding: 4.5rem 0; }
+}
+
+  </style>
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg fixed-top">
+    <div class="container py-2">
+      <a class="navbar-brand text-white fw-bold" href="#top">Energy Control Stack</a>
+      <span class="brand-pill">BESS + Chillers + Software Orchestration</span>
+    </div>
+  </nav>  <header class="hero" id="top">
+    <div class="container">
+      <div class="row align-items-center g-5">
+        <div class="col-lg-7 hero-content">
+          <div class="eyebrow">Fait accompli pitch</div>
+          <h1>Stop buying backup. Start buying controllability.</h1>
+          <p class="hero-lead">
+            We combine modular BESS, modular chiller integration, and a software-driven orchestration layer to convert a facility from a passive electrical load into a controllable energy asset. The result is lower bills, sharper demand posture, better resilience, and transparent operational control.
+          </p>
+          <div class="cta-row">
+            <a href="#pitch" class="btn btn-main">See the proposition</a>
+            <a href="#mvp" class="btn btn-ghost">See the MVP path</a>
+          </div>
+          <div class="hero-statbar">
+            <div class="glass-card stat-card">
+              <h3>Bill down</h3>
+              <p>Peak shaving, tariff shifting, and demand shaping from one coordinated stack.</p>
+            </div>
+            <div class="glass-card stat-card">
+              <h3>Posture up</h3>
+              <p>Facility power behavior becomes intentional, predictable, and operator-visible.</p>
+            </div>
+            <div class="glass-card stat-card">
+              <h3>Control clear</h3>
+              <p>Every optimization is transparent, overrideable, and tied to measurable outcomes.</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-5 hero-visual">
+          <div class="glass-card system-panel">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <div>
+                <div class="node-label">Operating view</div>
+                <h4 class="mb-0 fw-bold">Controllable Energy Posture</h4>
+              </div>
+              <span class="badge rounded-pill text-bg-success">Live</span>
+            </div>
+            <div class="system-grid">
+              <div class="stack-node">
+                <div class="node-label">Assets</div>
+                <h5>Physical layer</h5>
+                <ul class="mb-0 ps-3 mt-3">
+                  <li>Modular BESS</li>
+                  <li>Modular chillers</li>
+                  <li>Main incomer meters</li>
+                  <li>Renewables and DG, if present</li>
+                </ul>
+              </div>
+              <div class="stack-node">
+                <div class="node-label">Intelligence</div>
+                <h5>Software layer</h5>
+                <ul class="mb-0 ps-3 mt-3">
+                  <li>Telemetry ingestion</li>
+                  <li>Peak control logic</li>
+                  <li>Tariff-aware optimization</li>
+                  <li>Operator dashboards</li>
+                </ul>
+              </div>
+            </div>
+            <div class="mt-3">
+              <div class="mini-metric"><span>Facility demand</span><strong>Shaped</strong></div>
+              <div class="mini-metric"><span>Battery behavior</span><strong>Commanded</strong></div>
+              <div class="mini-metric"><span>Chiller load</span><strong>Coordinated</strong></div>
+              <div class="mini-metric mb-0"><span>Operator confidence</span><strong>Transparent</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>  <section>
+    <div class="container">
+      <div class="row g-4 align-items-end mb-4">
+        <div class="col-lg-6">
+          <div class="section-kicker">The customer problem</div>
+          <h2 class="section-title">Power costs are rising because the facility behaves like a blunt instrument.</h2>
+        </div>
+        <div class="col-lg-6">
+          <p class="section-copy mb-0">
+            Facilities do not suffer only from energy consumption. They suffer from badly timed consumption, unmanaged demand spikes, poor coordination between major loads and backup assets, and no clear control plane over electricity behavior. That entire mess gets called “energy management,” because people enjoy renaming problems instead of solving them.
+          </p>
+        </div>
+      </div>
+      <div class="row g-4">
+        <div class="col-md-6 col-xl-3">
+          <div class="glass-card problem-card">
+            <div class="problem-index">01</div>
+            <h5 class="fw-bold">Peak demand penalties</h5>
+            <p class="mb-0">Short load spikes drive recurring cost even when average consumption is reasonable.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+          <div class="glass-card problem-card">
+            <div class="problem-index">02</div>
+            <h5 class="fw-bold">Uncoordinated major loads</h5>
+            <p class="mb-0">Chillers, process loads, and backup systems operate without a common control objective.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+          <div class="glass-card problem-card">
+            <div class="problem-index">03</div>
+            <h5 class="fw-bold">Backup without intelligence</h5>
+            <p class="mb-0">BESS gets purchased as insurance but underused as an operating asset.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+          <div class="glass-card problem-card">
+            <div class="problem-index">04</div>
+            <h5 class="fw-bold">No transparent EMS outcomes</h5>
+            <p class="mb-0">Plenty of dashboards. Little proof of what reduced bills or improved control posture.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>  <section id="pitch">
+    <div class="container">
+      <div class="pitch-block">
+        <div class="row g-4 align-items-center">
+          <div class="col-lg-7">
+            <div class="section-kicker">The proposition</div>
+            <div class="big-line">We provide BESS-backed, software-driven control over how the facility consumes electricity.</div>
+          </div>
+          <div class="col-lg-5">
+            <p class="mb-0 section-copy">
+              This is not a battery pitch. This is a controllability pitch. Modular BESS provides flexible energy capacity. Modular chillers provide a major controllable load. Our software layer coordinates both against demand thresholds, tariff windows, operational constraints, and resilience priorities. The customer does not merely own energy assets. The customer gains control over electrical behavior.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>  <section>
+    <div class="container">
+      <div class="row g-4 align-items-end mb-4">
+        <div class="col-lg-6">
+          <div class="section-kicker">What gets sold</div>
+          <h2 class="section-title">Three components. One outcome.</h2>
+        </div>
+        <div class="col-lg-6">
+          <p class="section-copy mb-0">
+            People love drowning buyers in acronyms. Here is the clean version. The sale has components. The buyer feels outcomes. Our job is to connect them so tightly that the conclusion becomes unavoidable.
+          </p>
+        </div>
+      </div>
+      <div class="row g-4">
+        <div class="col-lg-4">
+          <div class="glass-card value-card">
+            <div class="value-tag">Component 1</div>
+            <h4 class="fw-bold">BESS hardware</h4>
+            <p>Modular storage and inverter capacity to absorb, store, and dispatch power on command.</p>
+            <div class="timeline-bar"></div>
+            <p class="mb-0 muted">What it enables: energy shifting, reserve availability, ride-through support.</p>
+          </div>
+        </div>
+        <div class="col-lg-4">
+          <div class="glass-card value-card">
+            <div class="value-tag">Component 2</div>
+            <h4 class="fw-bold">BMS + safety envelope</h4>
+            <p>Battery protection, balancing, thermal control, limits, and fault management.</p>
+            <div class="timeline-bar"></div>
+            <p class="mb-0 muted">What it enables: safe operation and long-term battery health, not the savings story by itself.</p>
+          </div>
+        </div>
+        <div class="col-lg-4">
+          <div class="glass-card value-card">
+            <div class="value-tag">Component 3</div>
+            <h4 class="fw-bold">EMS + orchestration</h4>
+            <p>Policy-driven control over charge, discharge, chiller coordination, and threshold-based optimization.</p>
+            <div class="timeline-bar"></div>
+            <p class="mb-0 muted">What it enables: bill reduction, improved power posture, and operational controllability.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>  <section>
+    <div class="container">
+      <div class="row g-4 align-items-end mb-4">
+        <div class="col-lg-6">
+          <div class="section-kicker">Target outcomes</div>
+          <h2 class="section-title">The value is not “energy management.” The value is behavior change.</h2>
+        </div>
+        <div class="col-lg-6">
+          <p class="section-copy mb-0">
+            When the system is in place, the facility stops being a passive electrical consumer. It becomes a managed participant. This is where finance, engineering, and operations finally stop fighting each other for five minutes.
+          </p>
+        </div>
+      </div>
+      <div class="row g-4">
+        <div class="col-md-6 col-xl-3">
+          <div class="glass-card proof-card">
+            <div class="proof-metric">↓</div>
+            <h5 class="fw-bold">Demand charges</h5>
+            <p class="mb-0 muted">Battery discharge and chiller coordination flatten peaks before the utility bill punishes them.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+          <div class="glass-card proof-card">
+            <div class="proof-metric">↑</div>
+            <h5 class="fw-bold">Power posture</h5>
+            <p class="mb-0 muted">The site behaves as a controllable electrical system rather than an unpredictable load block.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+          <div class="glass-card proof-card">
+            <div class="proof-metric">↔</div>
+            <h5 class="fw-bold">Load flexibility</h5>
+            <p class="mb-0 muted">Chillers and storage are coordinated against thresholds, not operated in isolation.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+          <div class="glass-card proof-card">
+            <div class="proof-metric">◎</div>
+            <h5 class="fw-bold">Operational clarity</h5>
+            <p class="mb-0 muted">Operators can see what the EMS did, why it did it, and what financial effect it created.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>  <section>
+    <div class="container">
+      <div class="row g-4 align-items-center">
+        <div class="col-lg-5">
+          <div class="section-kicker">The architecture</div>
+          <h2 class="section-title">Simple stack. Serious outcomes.</h2>
+          <p class="section-copy">
+            The architecture is deliberately boring in the right places. Assets stay modular. Control stays software-driven. Operators stay informed. That is how you avoid turning a practical deployment into a religion.
+          </p>
+        </div>
+        <div class="col-lg-7">
+          <div class="glass-car
